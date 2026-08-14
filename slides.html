@@ -1,0 +1,808 @@
+<title>Teardown NotebookLM</title>
+<style>
+/* ---------- tokens: light (bare :root = complete palette) ---------- */
+:root{
+  --paper:#F2F3EE;
+  --card:#FBFBF8;
+  --ink:#171A16;
+  --ink-2:#3E453C;
+  --ink-3:#6C7368;
+  --rule:#D6D9CE;
+  --rule-soft:#E4E7DC;
+  --accent:#14595C;
+  --accent-soft:#DCE9E7;
+  --accent-ink:#0E4144;
+  --signal:#8C5A12;
+  --signal-soft:#F0E5D2;
+  --shadow:0 1px 2px rgba(23,26,22,.05), 0 8px 28px rgba(23,26,22,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F120F;
+    --card:#171B17;
+    --ink:#E9ECE4;
+    --ink-2:#B6BDB1;
+    --ink-3:#858C81;
+    --rule:#2C332C;
+    --rule-soft:#232922;
+    --accent:#69B5B2;
+    --accent-soft:#14312F;
+    --accent-ink:#8FCFCB;
+    --signal:#D6A353;
+    --signal-soft:#2E2413;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 28px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F120F;
+  --card:#171B17;
+  --ink:#E9ECE4;
+  --ink-2:#B6BDB1;
+  --ink-3:#858C81;
+  --rule:#2C332C;
+  --rule-soft:#232922;
+  --accent:#69B5B2;
+  --accent-soft:#14312F;
+  --accent-ink:#8FCFCB;
+  --signal:#D6A353;
+  --signal-soft:#2E2413;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 28px rgba(0,0,0,.35);
+}
+
+/* ---------- type roles ---------- */
+:root{
+  /* Cambria/Constantia có bộ glyph tiếng Việt dựng sẵn — Georgia thì không, gây lỗi ghép dấu rời */
+  --display: Cambria, Constantia, "Charter", "Times New Roman", serif;
+  --body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* mono chỉ dùng cho mã/số ASCII; văn bản tiếng Việt luôn dùng --body */
+  --code: "Cascadia Mono", "Segoe UI Mono", Consolas, ui-monospace, "SF Mono", monospace;
+  /* fallback tiếng Việt cho các chuỗi mono lẻ có dấu */
+  --code-vn: "Cascadia Mono", "Segoe UI Mono", Consolas, "Segoe UI", monospace;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+.deck{
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+  padding:28px 20px 64px;
+  max-width:1180px;
+  margin:0 auto;
+}
+
+/* ---------- slide shell + citation rail ---------- */
+.slide{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--rule);
+  border-radius:2px;
+  box-shadow:var(--shadow);
+  display:grid;
+  grid-template-columns:56px 1fr;
+  min-height:600px;
+  overflow:hidden;
+}
+.rail{
+  border-right:1px solid var(--rule);
+  background:var(--paper);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 0;
+  gap:14px;
+}
+.rail-step{
+  font-family:var(--body);
+  font-weight:600;
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+  writing-mode:vertical-rl;
+  transform:rotate(180deg);
+  white-space:nowrap;
+}
+.rail-num{
+  font-family:var(--code);
+  font-size:11px;
+  color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+}
+.rail-src{
+  writing-mode:vertical-rl;
+  transform:rotate(180deg);
+  font-family:var(--code);
+  font-size:9.5px;
+  letter-spacing:.06em;
+  color:var(--ink-3);
+  white-space:nowrap;
+}
+.body{
+  padding:38px 44px 34px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  min-width:0;
+}
+
+/* ---------- headings ---------- */
+.eyebrow{
+  font-family:var(--body);
+  font-weight:600;
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0;
+}
+h1{
+  font-family:var(--display);
+  font-weight:400;
+  font-size:clamp(34px,4.4vw,52px);
+  line-height:1.08;
+  letter-spacing:-.015em;
+  margin:0;
+  text-wrap:balance;
+}
+h2{
+  font-family:var(--display);
+  font-weight:400;
+  font-size:clamp(25px,2.9vw,34px);
+  line-height:1.14;
+  letter-spacing:-.01em;
+  margin:0;
+  text-wrap:balance;
+}
+h3{
+  font-family:var(--body);
+  font-weight:650;
+  font-size:14px;
+  letter-spacing:.01em;
+  margin:0;
+  color:var(--ink);
+}
+p{margin:0;color:var(--ink-2);max-width:68ch}
+.lede{font-size:18px;line-height:1.55;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:italic;color:var(--ink-2)}
+
+/* ---------- title slide ---------- */
+.title-slide .body{justify-content:center;gap:26px}
+.title-rule{height:1px;background:var(--rule);width:100%}
+.meta-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:20px 28px;
+}
+.meta-k{
+  font-family:var(--body);
+  font-weight:600;
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  margin:0 0 5px;
+}
+.meta-v{font-size:14px;color:var(--ink);margin:0;font-weight:550}
+
+/* ---------- generic blocks ---------- */
+.cols{display:grid;gap:22px}
+.c2{grid-template-columns:1fr 1fr}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c4{grid-template-columns:repeat(4,1fr)}
+
+.card{
+  border:1px solid var(--rule);
+  border-radius:2px;
+  padding:16px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  background:var(--card);
+  min-width:0;
+}
+.card p{font-size:13.5px;line-height:1.5}
+.card.hi{border-color:var(--accent);background:var(--accent-soft)}
+.card.hi p{color:var(--ink-2)}
+
+.tag{
+  display:inline-block;
+  font-family:var(--body);
+  font-weight:600;
+  font-size:10px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--accent-ink);
+  background:var(--accent-soft);
+  border:1px solid var(--accent);
+  border-radius:2px;
+  padding:2px 7px;
+  white-space:nowrap;
+}
+.tag.sig{color:var(--signal);background:var(--signal-soft);border-color:var(--signal)}
+.tag.mute{color:var(--ink-3);background:transparent;border-color:var(--rule)}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{
+  text-align:left;
+  font-family:var(--body);
+  font-size:10px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  font-weight:600;
+  padding:0 12px 8px 0;
+  border-bottom:1px solid var(--rule);
+  white-space:nowrap;
+}
+td{
+  padding:10px 12px 10px 0;
+  border-bottom:1px solid var(--rule-soft);
+  color:var(--ink-2);
+  vertical-align:top;
+  line-height:1.45;
+}
+td:first-child{color:var(--ink);font-weight:550;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+.mono{font-family:var(--code);font-variant-numeric:tabular-nums;font-size:12px}
+
+/* ---------- timeline spine ---------- */
+.spine{display:grid;grid-template-columns:repeat(8,1fr);gap:0;margin-top:6px}
+.node{
+  position:relative;
+  padding:26px 10px 0 0;
+  border-top:2px solid var(--rule);
+  min-width:0;
+}
+.node::before{
+  content:"";
+  position:absolute;
+  top:-5px;left:0;
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--card);
+  border:2px solid var(--ink-3);
+}
+.node.key{border-top-color:var(--accent)}
+.node.key::before{background:var(--accent);border-color:var(--accent)}
+.node-id{font-family:var(--code);font-size:11px;color:var(--accent);letter-spacing:.08em}
+.node-date{font-family:var(--code);font-size:10.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;display:block;margin-top:3px}
+.node-t{font-size:12.5px;color:var(--ink);font-weight:600;margin-top:7px;line-height:1.3}
+.node-p{font-size:11px;color:var(--ink-3);margin-top:5px;line-height:1.35;font-style:italic}
+
+/* ---------- chain ---------- */
+.chain{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  font-family:var(--body);
+  font-size:12px;
+  color:var(--ink-2);
+  padding:12px 14px;
+  background:var(--paper);
+  border-left:2px solid var(--accent);
+}
+.chain span:not(.arw){background:var(--card);border:1px solid var(--rule);padding:3px 8px;border-radius:2px}
+.arw{color:var(--accent)}
+
+/* ---------- forces ---------- */
+.force{display:grid;grid-template-columns:96px 1fr 66px;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule-soft)}
+.force:last-child{border-bottom:none}
+.force-n{font-family:var(--body);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:2px}
+.force p{font-size:13px;line-height:1.45}
+.bar{height:5px;background:var(--rule-soft);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.force-lv{font-family:var(--body);font-weight:600;font-size:10.5px;color:var(--ink-3);text-align:right;padding-top:2px;white-space:nowrap}
+
+ul{margin:0;padding-left:17px;color:var(--ink-2)}
+li{margin-bottom:6px;font-size:13.5px;line-height:1.5}
+li::marker{color:var(--accent)}
+.footnote{font-size:11.5px;color:var(--ink-3);font-style:italic;margin-top:auto;padding-top:12px;border-top:1px solid var(--rule-soft)}
+
+/* ---------- print → PDF ---------- */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{background:#fff}
+  .deck{padding:0;gap:0;max-width:none}
+  .slide{
+    box-shadow:none;
+    border:none;
+    border-radius:0;
+    min-height:720px;
+    height:720px;
+    break-after:page;
+    page-break-after:always;
+  }
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .print-hint{display:none}
+}
+.print-hint{
+  font-family:var(--body);
+  font-size:11px;
+  color:var(--ink-3);
+  text-align:center;
+  letter-spacing:.04em;
+}
+@media (max-width:820px){
+  .c2,.c3,.c4{grid-template-columns:1fr}
+  .spine{grid-template-columns:repeat(2,1fr);gap:16px 0}
+  .slide{grid-template-columns:40px 1fr;min-height:0}
+  .body{padding:26px 22px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .slide{transition:none}
+}
+</style>
+
+<div class="deck">
+
+<!-- 1 · TITLE -->
+<section class="slide title-slide">
+  <div class="rail"><span class="rail-step">Teardown</span><span class="rail-num">01</span><span class="rail-src">2023—2026</span></div>
+  <div class="body">
+    <p class="eyebrow">Track 1 · AI Product Teardown</p>
+    <h1>NotebookLM đã trở thành<br>Gemini Notebook như thế nào</h1>
+    <p class="lede">Tám quyết định sản phẩm trong ba năm — và nguyên lý đứng sau mỗi quyết định.</p>
+    <div class="title-rule"></div>
+    <div class="meta-grid">
+      <div><p class="meta-k">Sản phẩm</p><p class="meta-v">Gemini Notebook<br><span style="color:var(--ink-3);font-weight:400">(NotebookLM · Project Tailwind)</span></p></div>
+      <div><p class="meta-k">Phạm vi</p><p class="meta-v">05/2023 → 08/2026</p></div>
+      <div><p class="meta-k">Nguồn</p><p class="meta-v">31 nguồn · 5 bậc tin cậy</p></div>
+      <div><p class="meta-k">Ngày</p><p class="meta-v">14 · 08 · 2026</p></div>
+    </div>
+    <div class="title-rule"></div>
+    <div class="meta-grid">
+      <div><p class="meta-k">A · Official changelog</p><p class="meta-v">Nguyễn Phi Hoàng<br><span class="mono" style="color:var(--ink-3);font-weight:400">2A202601818</span></p></div>
+      <div><p class="meta-k">B · App Store history</p><p class="meta-v">Hoàng Bảo Huy<br><span class="mono" style="color:var(--ink-3);font-weight:400">2A202601440</span></p></div>
+      <div><p class="meta-k">C · Community</p><p class="meta-v">Nguyễn Hải Yên<br><span class="mono" style="color:var(--ink-3);font-weight:400">2A202601604</span></p></div>
+      <div><p class="meta-k">D · Signals</p><p class="meta-v">Nguyễn Huy Toàn<br><span class="mono" style="color:var(--ink-3);font-weight:400">2A202601716</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · WHY -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 0</span><span class="rail-num">02</span><span class="rail-src">S01–S31</span></div>
+  <div class="body">
+    <p class="eyebrow">Vì sao chọn sản phẩm này</p>
+    <h2>Một sản phẩm đổi hướng thật, không chỉ cộng dồn tính năng</h2>
+    <div class="cols c3">
+      <div class="card"><span class="tag">Tiêu chí 1</span><h3>AI là sản phẩm</h3><p>Bỏ lớp LLM đi, cái còn lại chỉ là một folder file. AI không phải tính năng gắn thêm.</p></div>
+      <div class="card"><span class="tag">Tiêu chí 2</span><h3>Dữ liệu công khai dày</h3><p>Google Blog, Workspace Updates, App Store version history, kênh X chính chủ — đủ dựng 8 mốc có nguồn.</p></div>
+      <div class="card"><span class="tag">Tiêu chí 3</span><h3>JTBD có dịch chuyển</h3><p>Từ <em>hiểu tài liệu</em> sang <em>sản xuất và chia sẻ</em> — đo được, không phải suy đoán.</p></div>
+    </div>
+    <div class="card hi">
+      <h3>Điểm khiến sản phẩm này đáng teardown</h3>
+      <p>Trong ba năm, sản phẩm <strong>bốn lần đổi vị thế</strong>: prototype chống hallucination → công cụ nghiên cứu → hiện tượng viral nhờ podcast AI → module trong hệ sinh thái Gemini. Mỗi lần đổi vị thế là một đánh đổi có thể truy ngược ra nguyên lý — thứ mà một sản phẩm chỉ cộng dồn feature không có.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · TIMELINE OVERVIEW -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 1</span><span class="rail-num">03</span><span class="rail-src">S01–S15</span></div>
+  <div class="body">
+    <p class="eyebrow">§1 · Timeline</p>
+    <h2>Tám cột mốc — bốn giai đoạn</h2>
+    <div class="spine">
+      <div class="node key"><span class="node-id">M1</span><span class="node-date">2023·05</span><p class="node-t">Project Tailwind</p><p class="node-p">Bounded-Context Grounding</p></div>
+      <div class="node"><span class="node-id">M2</span><span class="node-date">2023·07</span><p class="node-t">UI ba cột</p><p class="node-p">Atomic Workspace</p></div>
+      <div class="node"><span class="node-id">M3</span><span class="node-date">2024·06</span><p class="node-t">Global + 1M token</p><p class="node-p">Format Agnosticism</p></div>
+      <div class="node key"><span class="node-id">M4</span><span class="node-date">2024·09</span><p class="node-t">Audio Overview</p><p class="node-p">Format Arbitrage</p></div>
+      <div class="node"><span class="node-id">M5</span><span class="node-date">2024·12</span><p class="node-t">Business + Plus</p><p class="node-p">Controllability as Gate</p></div>
+      <div class="node"><span class="node-id">M6</span><span class="node-date">2025·05</span><p class="node-t">App mobile</p><p class="node-p">Meet the Job</p></div>
+      <div class="node key"><span class="node-id">M7</span><span class="node-date">2025·07</span><p class="node-t">Video + Studio</p><p class="node-p">Multimodal Transform</p></div>
+      <div class="node key"><span class="node-id">M8</span><span class="node-date">2026·07</span><p class="node-t">Gemini Notebook</p><p class="node-p">Ecosystem Consolidation</p></div>
+    </div>
+    <div class="chain">
+      <span>Trả lời đáng tin</span><span class="arw">→</span><span>Đổi định dạng để dễ tiêu thụ</span><span class="arw">→</span><span>Sản xuất work-product</span><span class="arw">→</span><span>Hạ tầng dùng chung</span>
+    </div>
+    <p class="footnote">Chấm đậm = mốc đổi vị thế sản phẩm. Chi tiết nguồn từng mốc: <span class="mono">docs/timeline.md</span></p>
+  </div>
+</section>
+
+<!-- 4 · M1–M2 -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">M1 · M2</span><span class="rail-num">04</span><span class="rail-src">S01 · S02</span></div>
+  <div class="body">
+    <p class="eyebrow">Giai đoạn 1 · Trả lời đáng tin</p>
+    <h2>Đổi khả năng sáng tạo lấy khả năng kiểm chứng</h2>
+    <div class="cols c2">
+      <div class="card">
+        <span class="tag">M1 · 05/2023</span>
+        <h3>Project Tailwind — AI bị trói vào nguồn của bạn</h3>
+        <p><strong>Bounded-Context Grounding.</strong> Google tự nguyện cắt bỏ phần hấp dẫn nhất của LLM — biết mọi thứ — để mua thứ khan hiếm hơn: khả năng kiểm chứng.</p>
+        <p>Trong thị trường mà ai cũng quảng cáo "AI thông minh hơn", sản phẩm chọn cạnh tranh trên trục <strong>verifiability</strong> — trục mà model lớn hơn không tự động thắng được.</p>
+      </div>
+      <div class="card">
+        <span class="tag">M2 · 07/2023</span>
+        <h3>UI ba cột Sources · Chat · Notes</h3>
+        <p><strong>Atomic Workspace over Chatbox.</strong> Quyết định UI này thực chất là quyết định retention.</p>
+        <p>Chatbox tối ưu cho câu hỏi đơn lẻ; notebook tối ưu cho dự án. Cho user một nơi để <em>cất</em> thay vì chỉ một nơi để <em>hỏi</em> → sản phẩm chuyển từ mô hình lượt truy cập sang <strong>mô hình tài sản tích luỹ</strong>.</p>
+      </div>
+    </div>
+    <div class="chain">
+      <span>LLM mạnh nhưng không đáng tin</span><span class="arw">→</span><span>ràng buộc là trust, không phải capability</span><span class="arw">→</span><span>thu hẹp context + bắt buộc citation</span><span class="arw">→</span><span>user dám dùng cho việc thật</span>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · M3–M4 -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">M3 · M4</span><span class="rail-num">05</span><span class="rail-src">S04 · S05 · S16</span></div>
+  <div class="body">
+    <p class="eyebrow">Giai đoạn 2 · Mở rộng và bùng nổ</p>
+    <h2>Mốc viral không đến từ model tốt hơn</h2>
+    <div class="cols c2">
+      <div class="card">
+        <span class="tag">M3 · 06/2024</span>
+        <h3>200+ quốc gia · 1M token · nhận mọi định dạng</h3>
+        <p><strong>Wedge → Expansion + Format Agnosticism.</strong> Ma sát lớn nhất còn lại không phải chất lượng trả lời mà là công chuẩn bị nguồn.</p>
+        <p>Đây là mốc khởi động <strong>cơ chế tự khoá</strong>: càng nạp nhiều nguồn, notebook càng khó thay thế.</p>
+      </div>
+      <div class="card hi">
+        <span class="tag">M4 · 09/2024 · điểm gãy</span>
+        <h3>Audio Overview — tài liệu thành podcast</h3>
+        <p><strong>Format Arbitrage.</strong> Giá trị mới không đến từ model tốt hơn mà từ việc chọn đúng định dạng đầu ra.</p>
+        <p>Cùng khả năng tổng hợp, đóng gói thành hội thoại có cảm xúc thì tạo được phản ứng <em>"phải cho người khác nghe thử"</em> — thứ một đoạn văn tóm tắt không bao giờ tạo được.</p>
+      </div>
+    </div>
+    <div class="chain">
+      <span>tóm tắt text đã commodity</span><span class="arw">→</span><span>khác biệt phải đến từ trục khác</span><span class="arw">→</span><span>đổi định dạng sang audio hội thoại</span><span class="arw">→</span><span>mở khung giờ tiêu thụ mới</span><span class="arw">→</span><span>viral loop</span>
+    </div>
+    <p class="footnote">Arbitrage giữa <strong>chi phí tạo</strong> (thấp — đã có sẵn TTS + LLM) và <strong>giá trị cảm nhận</strong> (rất cao).</p>
+  </div>
+</section>
+
+<!-- 6 · M5–M6 -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">M5 · M6</span><span class="rail-num">06</span><span class="rail-src">S06 · S07 · S08</span></div>
+  <div class="body">
+    <p class="eyebrow">Giai đoạn 3 · Thu tiền và đi theo user</p>
+    <h2>Thứ được bán không phải "AI" — mà là quyền kiểm soát</h2>
+    <div class="cols c2">
+      <div class="card">
+        <span class="tag">M5 · 10–12/2024</span>
+        <h3>Steer Audio + Business + Plus</h3>
+        <p><strong>Controllability as Monetization Gate.</strong> Google không dựng paywall trước tính năng cốt lõi — hỏi đáp trên nguồn vẫn free — mà dựng trước <strong>mức độ kiểm soát và quy mô</strong>.</p>
+        <p>Free tier tiếp tục làm nhiệm vụ phân phối; ai dùng cho việc thật thì tự chạm trần. Export sang Google Sheets là nước đi lock-in kín đáo: output đã chảy vào workflow Google của user.</p>
+      </div>
+      <div class="card">
+        <span class="tag">M6 · 05/2025</span>
+        <h3>App mobile — nghe offline, share-to-capture</h3>
+        <p><strong>Meet the Job Where It Happens.</strong> Mobile không phải bản thu nhỏ của web mà là <strong>điểm vào mới</strong>.</p>
+        <p>Chiều đầu vào mới tạo lock-in: thói quen "thấy gì hay thì ném vào NotebookLM" biến sản phẩm thành nơi mặc định chứa tri thức.</p>
+      </div>
+    </div>
+    <p class="footnote">M4 tạo hành vi rời màn hình → M6 gỡ nốt ràng buộc thiết bị. Hai mốc này phải đọc cùng nhau.</p>
+  </div>
+</section>
+
+<!-- 7 · M7–M8 -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">M7 · M8</span><span class="rail-num">07</span><span class="rail-src">S09–S15</span></div>
+  <div class="body">
+    <p class="eyebrow">Giai đoạn 4 · Sản xuất và nền tảng hoá</p>
+    <h2>Từ hiểu tài liệu sang giao được việc</h2>
+    <div class="cols c2">
+      <div class="card hi">
+        <span class="tag">M7 · 07–10/2025</span>
+        <h3>Video Overviews · Studio · sửa slide bằng prompt</h3>
+        <p><strong>Multimodal Knowledge Transformation + Generation → Iteration.</strong></p>
+        <p>Khi user bắt đầu tạo ra thứ <strong>họ giao cho người khác</strong>, sản phẩm rời vùng "công cụ cá nhân tuỳ chọn" và bước vào "mắt xích trong quy trình làm việc". Đây là bước nhảy lớn nhất về switching cost trong cả timeline.</p>
+      </div>
+      <div class="card">
+        <span class="tag">M8 · 07/2026</span>
+        <h3>Vào Gemini Apps · rebrand · sharing · hiện source+prompt</h3>
+        <p><strong>Ecosystem Consolidation without Losing Grounding.</strong> Đây là một <em>quyết định tự kiềm chế</em>.</p>
+        <p>Cách dễ là hoà tan vào Gemini để tăng số liệu. Google chọn cách khó: giữ nguyên ranh giới hành vi — trong notebook chỉ trả lời theo nguồn, Gemini mới được dùng web.</p>
+      </div>
+    </div>
+    <p class="footnote">Khi AI tạo ngày càng nhiều thứ, thứ khan hiếm không còn là output mà là <strong>khả năng truy ngược output</strong>.</p>
+  </div>
+</section>
+
+<!-- 8 · SELECTION LOGIC -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 1</span><span class="rail-num">08</span><span class="rail-src">D03–D05</span></div>
+  <div class="body">
+    <p class="eyebrow">Vì sao chọn các mốc này</p>
+    <h2>Câu hỏi lọc: bỏ mốc này đi thì câu chuyện có đứt không?</h2>
+    <p class="lede">Nhóm bắt đầu với 16 candidate và loại 6. Tiêu chí duy nhất: mốc phải là một <strong>quyết định có đánh đổi</strong>, không phải một cập nhật năng lực.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Candidate đã loại</th><th>Thời điểm</th><th>Lý do loại</th></tr></thead>
+        <tbody>
+          <tr><td>Nâng lên Gemini Pro</td><td class="mono">2023·12</td><td>Cùng một sản phẩm chạy trên model mạnh hơn — trải nghiệm và định vị không đổi. Bỏ đi thì mạch chuyện vẫn liền.</td></tr>
+          <tr><td>Audio 50+ ngôn ngữ</td><td class="mono">2025·04</td><td>Mở rộng phạm vi của M4, không phải quyết định mới.</td></tr>
+          <tr><td>Nano Banana</td><td class="mono">2025·10</td><td>Nâng chất lượng trong hướng M7 đã có.</td></tr>
+          <tr><td>Short Video Overviews</td><td class="mono">2026·06</td><td>Biến thể format — thú vị nhưng chưa đủ tầm mốc lớn.</td></tr>
+          <tr><td>LaTeX · Drive Picker</td><td class="mono">2026·03</td><td>Cải tiến trải nghiệm, thuộc changelog.</td></tr>
+          <tr><td>Thêm định dạng export</td><td class="mono">2026·08</td><td>Changelog.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">Ngược lại, ba việc trong 10–12/2024 được <strong>gộp thành một mốc M5</strong> vì cùng phục vụ một quyết định: chuyển viral thành doanh thu bằng cách bán quyền kiểm soát.</p>
+  </div>
+</section>
+
+<!-- 9 · USER SHIFT -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 2</span><span class="rail-num">09</span><span class="rail-src">S05 · S08 · S12</span></div>
+  <div class="body">
+    <p class="eyebrow">§2 · Tệp user</p>
+    <h2>Mở rộng chồng lên, không phải thay thế</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th></th><th>Early adopters · 2023 → giữa 2024</th><th>Tệp hiện tại · 2025 → 2026</th></tr></thead>
+        <tbody>
+          <tr><td>Chân dung</td><td>Nghiên cứu sinh viết literature review với 40 PDF trong một folder; nhà báo, tác giả sách xử lý khối tài liệu gốc</td><td>Ba nhóm song song: người học nghe khi đi lại · creator biến tài liệu dài thành slide/video · team doanh nghiệp dùng notebook chung</td></tr>
+          <tr><td>Trigger</td><td>"Tôi có đống tài liệu phải đọc mà không có thời gian"</td><td>"Tôi cần <strong>giao ra</strong> một thứ gì đó từ đống tài liệu này"</td></tr>
+          <tr><td>JTBD</td><td>Hiểu &amp; kiểm chứng</td><td>Tổng hợp, sản xuất &amp; chia sẻ</td></tr>
+          <tr><td>Thay thế cái gì</td><td>Ctrl+F trong PDF · dán từng đoạn vào ChatGPT rồi tự fact-check</td><td>Tự soạn slide, tự viết script — hoặc <strong>đơn giản là không làm</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card hi">
+      <h3>Điểm gãy: M4 hạ ngưỡng nỗ lực xuống gần bằng 0</h3>
+      <p>Trước Audio Overview, muốn hưởng giá trị sản phẩm bạn vẫn phải <em>đọc</em> — tức vẫn cần động lực nghiên cứu. Sau đó bạn chỉ cần <em>nghe</em>. Điều này mở sản phẩm cho những người <strong>có tài liệu nhưng không có ý chí ngồi đọc</strong> — một tệp lớn hơn nhiều lần.</p>
+    </div>
+    <p class="footnote">Tệp researcher ban đầu không rời đi — họ vẫn được phục vụ bởi chính cơ chế grounding từ M1. Đó là lý do sản phẩm mở rộng được mà không loãng định vị.</p>
+  </div>
+</section>
+
+<!-- 10 · JTBD -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 2</span><span class="rail-num">10</span><span class="rail-src">JTBD</span></div>
+  <div class="body">
+    <p class="eyebrow">§2 · Jobs to be Done</p>
+    <h2>Viết theo việc cần hoàn thành, không theo tính năng</h2>
+    <div class="cols c2">
+      <div class="card">
+        <span class="tag mute">Early adopter</span>
+        <p style="font-size:15px;line-height:1.6">Khi <strong>tôi phải đưa ra kết luận dựa trên khối tài liệu không đủ thời gian đọc hết</strong>, tôi muốn <strong>hỏi thẳng vào tài liệu và thấy câu trả lời đến từ đoạn nào</strong>, để tôi có thể <strong>dùng nó cho việc thật mà vẫn chịu trách nhiệm được về nguồn</strong>.</p>
+      </div>
+      <div class="card hi">
+        <span class="tag">Current user</span>
+        <p style="font-size:15px;line-height:1.6">Khi <strong>tôi có một đống nguồn và một hạn chót phải giao ra thứ gì đó cho người khác</strong>, tôi muốn <strong>biến nguồn đó thành đúng định dạng người nhận cần và sửa được nếu chưa ưng</strong>, để tôi có thể <strong>giao đúng hạn mà không mất nhiều giờ chuyển hoá thủ công</strong>.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Bằng chứng từ hành vi user — không nằm trong marketing của Google</h3>
+      <p>Người dùng tự phát triển ba cách dùng cho thấy JTBD đã dịch chuyển <strong>trước cả khi Google ra Studio</strong>: (a) nạp transcript kênh chuyên ngành mỗi tuần để tự tạo bản tin cá nhân · (b) mỗi khách hàng một notebook như hồ sơ sống, nạp thêm sau mỗi cuộc họp · (c) creator biến video dài thành slide để dạy lại. Cả ba đều là dùng sản phẩm để <strong>tạo ra thứ giao đi được</strong>, không phải để hiểu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · SWITCHING COST -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 2</span><span class="rail-num">11</span><span class="rail-src">4 Forces</span></div>
+  <div class="body">
+    <p class="eyebrow">§2 · Switching cost</p>
+    <h2>Bốn lực — và lực nào thật sự giữ chân</h2>
+    <div>
+      <div class="force">
+        <span class="force-n">Push</span>
+        <div><p>Quá tải tài liệu, và không dám dùng output của AI tổng quát vì không truy được nguồn. Nhóm hiện tại thêm áp lực thời gian chuyển hoá tài liệu thành deliverable.</p><div class="bar"><i style="width:80%"></i></div></div>
+        <span class="force-lv">Mạnh</span>
+      </div>
+      <div class="force">
+        <span class="force-n">Pull</span>
+        <div><p>Câu trả lời có citation; Audio/Video Overview tạo giá trị cảm nhận ngay và đáng kể lại cho người khác; miễn phí, đăng nhập bằng tài khoản Google sẵn có.</p><div class="bar"><i style="width:95%"></i></div></div>
+        <span class="force-lv">Rất mạnh</span>
+      </div>
+      <div class="force">
+        <span class="force-n">Anxiety</span>
+        <div><p>Lo Google khai tử sản phẩm · lo dữ liệu bị dùng để train (Google xử lý ở M5) · không chắc output đủ tin để giao đi (Google phản ứng ở M8).</p><div class="bar"><i style="width:48%"></i></div></div>
+        <span class="force-lv">Giảm dần</span>
+      </div>
+      <div class="force">
+        <span class="force-n">Habit</span>
+        <div><p>Notebook đã tích luỹ nguồn + note + artifact (M2→M3) · output chảy sang Sheets/Docs (M5) · notebook chia sẻ cho cả team (M8).</p><div class="bar"><i style="width:88%"></i></div></div>
+        <span class="force-lv">Mạnh dần</span>
+      </div>
+    </div>
+    <p class="footnote">Pull đo tại thời điểm user <em>đến</em>. Habit đo tại thời điểm user <em>cân nhắc rời đi</em> — và đó mới là lúc quyết định.</p>
+  </div>
+</section>
+
+<!-- 12 · MOAT -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 2</span><span class="rail-num">12</span><span class="rail-src">D09</span></div>
+  <div class="body">
+    <p class="eyebrow">§2 · Lực giữ chân mạnh nhất</p>
+    <h2>Habit — accumulated context lock-in</h2>
+    <p class="lede">Pull là thứ kéo user vào, nhưng nó <strong>bắt chước được</strong>. Bất kỳ đối thủ nào cũng có thể làm text-to-podcast, và thực tế đã làm. Thứ không bắt chước được là khối tri thức user đã tự tay nạp vào.</p>
+    <div class="chain">
+      <span>M2 tạo vật chứa</span><span class="arw">→</span><span>M3 nuốt mọi định dạng</span><span class="arw">→</span><span>M5 output chảy sang Sheets</span><span class="arw">→</span><span>M7 tạo deliverable thật</span><span class="arw">→</span><span>M8 tài sản chung của nhóm</span>
+    </div>
+    <div class="cols c2">
+      <div class="card hi">
+        <h3>Vì sao M8 là điểm quyết định</h3>
+        <p>Khi notebook trở thành shared context, chi phí chuyển đổi không còn tính bằng công sức của một người mà bằng <strong>sự đồng thuận của cả team</strong> — dạng switching cost đắt nhất.</p>
+      </div>
+      <div class="card">
+        <h3>Nếu lực này biến mất thì sao?</h3>
+        <p>Giả sử xuất hiện chuẩn cho phép mang toàn bộ knowledge base sang chỗ khác, cuộc chơi quay về so sánh output thuần tuý và tệp user sẽ phân mảnh — doanh nghiệp theo hệ sinh thái sẵn có, cá nhân theo output đẹp hơn, researcher quay về tiêu chí grounding.</p>
+      </div>
+    </div>
+    <p class="footnote">Điều này giải thích vì sao M8 giữ nguyên ranh giới grounding thay vì hoà tan vào Gemini: bỏ grounding là tự tay tháo lực giữ chân của chính nhóm user trung thành nhất.</p>
+  </div>
+</section>
+
+<!-- 13 · P1 -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 3</span><span class="rail-num">13</span><span class="rail-src">M5 · M8</span></div>
+  <div class="body">
+    <p class="eyebrow">§3 · Dự đoán 1 · Segment expansion</p>
+    <h2>Đẩy sâu vào hướng team &amp; enterprise</h2>
+    <div class="card hi">
+      <span class="tag">Confidence: High · nhóm tự tin nhất</span>
+      <p style="font-size:15px">Đến ~08/2027, xuất hiện ít nhất <strong>2 trong 3</strong> dấu hiệu: (1) quản trị cấp tổ chức cho notebook — phân quyền, audit, admin console; (2) notebook đồng bộ tự động với nguồn sống thay vì nạp thủ công; (3) trở thành phần tính phí rõ ràng trong gói Workspace Business/Enterprise.</p>
+    </div>
+    <div class="cols c3">
+      <div class="card"><span class="tag mute">Timeline evidence</span><p><strong>M5</strong> — NotebookLM Business ra đời ngay sau viral: B2B đã nằm trong kế hoạch từ sớm, rào cản được nhận diện là <em>data governance</em>. <strong>M8</strong> — sharing + rebrand là hạ tầng bắt buộc trước khi bán cho tổ chức.</p></div>
+      <div class="card"><span class="tag mute">User evidence</span><p>JTBD doanh nghiệp mới xuất hiện cùng M8, còn khoảng trống rõ: <strong>chia sẻ được rồi nhưng chưa quản trị được</strong>.</p></div>
+      <div class="card"><span class="tag sig">Gãy nếu</span><p>Google coi Notebook chỉ là tính năng đính kèm miễn phí để giữ chân user Workspace, không tính phí riêng.</p></div>
+    </div>
+    <p class="footnote">Logic mấu chốt: không có admin/audit thì phòng IT không phê duyệt — không phê duyệt thì không có hợp đồng.</p>
+  </div>
+</section>
+
+<!-- 14 · P2 -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 3</span><span class="rail-num">14</span><span class="rail-src">M3 · M5</span></div>
+  <div class="body">
+    <p class="eyebrow">§3 · Dự đoán 2 · Feature expansion</p>
+    <h2>Từ nguồn tĩnh sang nguồn sống</h2>
+    <div class="card">
+      <span class="tag">Confidence: Medium</span>
+      <p style="font-size:15px">Sản phẩm phá vỡ giả định "source là file tĩnh do user upload" — notebook kết nối tới folder/feed/connector và <strong>tự nạp nội dung mới</strong>, kèm bản cập nhật định kỳ. Dấu hiệu: <span class="mono">auto-sync source</span> · <span class="mono">notebook updates</span> · <span class="mono">scheduled brief</span>.</p>
+    </div>
+    <div class="cols c3">
+      <div class="card"><span class="tag mute">Timeline evidence</span><p><strong>M3</strong> — lịch sử sản phẩm là chuỗi liên tục nới rộng định nghĩa "nguồn": PDF → Docs → YouTube → Slides → web. Trục duy nhất chưa chạm tới là <strong>thời gian</strong>. <strong>M5</strong> — Deep Research đã tạo tiền lệ cho AI chủ động tìm nguồn.</p></div>
+      <div class="card hi"><span class="tag">User evidence — mạnh nhất</span><p>User <strong>đang tự làm thủ công</strong> tính năng này: transcribe kênh YouTube chuyên ngành hàng tuần rồi nạp vào lấy briefing. Đây là dấu hiệu kinh điển của một job đã tồn tại nhưng sản phẩm chưa phục vụ.</p></div>
+      <div class="card"><span class="tag sig">Gãy nếu</span><p>Google phân vai để Gemini/Workspace Flows làm phần chủ động, giữ Notebook là kho tĩnh có grounding chặt — rủi ro có thật vì M8 cho thấy họ đang cố ý giữ ranh giới.</p></div>
+    </div>
+    <p class="footnote">Động cơ chiến lược đi kèm: nguồn sống làm Habit force tăng vọt — notebook tĩnh export đi được, notebook gắn với luồng dữ liệu đang chảy thì không.</p>
+  </div>
+</section>
+
+<!-- 15 · P3 -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 3</span><span class="rail-num">15</span><span class="rail-src">M1 · M7 · M8</span></div>
+  <div class="body">
+    <p class="eyebrow">§3 · Dự đoán 3 · Trust &amp; compliance</p>
+    <h2>Provenance trở thành tính năng hạng nhất</h2>
+    <div class="card">
+      <span class="tag">Confidence: Medium/High</span>
+      <p style="font-size:15px">Khả năng truy vết output được nâng từ chi tiết phụ thành trụ tính năng: artifact export <strong>mang theo citation khi share ra ngoài</strong>; hoặc đánh dấu phần AI suy luận thêm so với phần bám nguồn; hoặc kiểm tra mức độ grounded trước khi gửi đi.</p>
+    </div>
+    <div class="cols c2">
+      <div class="card">
+        <span class="tag mute">Pattern trong timeline</span>
+        <p>Mỗi khi Google mở rộng khả năng sinh nội dung, <strong>một vòng sau họ bồi lại phần trust</strong>:</p>
+        <p style="font-size:12.5px;color:var(--ink-2);padding:9px 12px;background:var(--paper);border-left:2px solid var(--accent)"><strong>M4</strong> mở Audio <span style="color:var(--accent)">→</span> <strong>M5</strong> thêm steer<br><strong>M7</strong> mở Studio <span style="color:var(--accent)">→</span> <strong>M8</strong> thêm source+prompt</p>
+        <p>Bước ở M8 rõ ràng chưa hoàn chỉnh: hiện chỉ xem được <em>trong</em> app, chưa đi theo file.</p>
+      </div>
+      <div class="card">
+        <span class="tag mute">Vì sao khoảng trống này đau</span>
+        <p>JTBD hiện tại là <strong>giao deliverable cho người khác</strong>. Khoảnh khắc user gửi slide AI-generated cho sếp là lúc họ chịu trách nhiệm cá nhân — nhu cầu chứng minh nguồn đạt đỉnh <strong>đúng lúc sản phẩm đang bỏ trống</strong>.</p>
+      </div>
+    </div>
+    <p class="footnote">P3 gần như là <strong>hệ quả bắt buộc của P1</strong>: cá nhân dùng sai thì tự chịu, tổ chức dùng sai thì thành rủi ro pháp lý — compliance sẽ đòi audit trail trước khi ký.</p>
+  </div>
+</section>
+
+<!-- 16 · PREDICTION COMPARE -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 3</span><span class="rail-num">16</span><span class="rail-src">P1 · P2 · P3</span></div>
+  <div class="body">
+    <p class="eyebrow">§3 · So sánh ba dự đoán</p>
+    <h2>Cái nào nhóm dám đặt cược</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Dự đoán</th><th>Evidence</th><th>Bất định chính</th><th>Confidence</th></tr></thead>
+        <tbody>
+          <tr><td>P1 · Enterprise expansion</td><td>Tiền lệ trực tiếp M5 + hạ tầng vừa hoàn thiện M8 + động cơ doanh thu rõ</td><td>Hình thức đóng gói và tính phí</td><td><span class="tag">High</span></td></tr>
+          <tr><td>P2 · Nguồn sống</td><td>Pattern mở rộng nguồn rất nhất quán (M3) · Deep Research là tiền lệ · user đang tự chắp vá</td><td>Có thể ra đời ở Gemini/Flows thay vì trong Notebook</td><td><span class="tag mute">Medium</span></td></tr>
+          <tr><td>P3 · Provenance</td><td>Bám đúng moat gốc M1 và bước đi mới nhất M8 · áp lực quy định tăng</td><td>Có thể bị ưu tiên sau các format mới</td><td><span class="tag">Med/High</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card hi">
+      <h3>Giả định chung — nếu sai thì gãy cả ba</h3>
+      <p>Gemini Notebook vẫn tồn tại như một sản phẩm có tên riêng và lộ trình riêng. Nếu Google hoà tan nó thành một chế độ bên trong Gemini — điều mà rebrand M8 đã hé ra khả năng — thì cả ba dự đoán <strong>mất địa chỉ</strong>: tính năng có thể vẫn xuất hiện, nhưng không phải ở sản phẩm nhóm đang phân tích.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 · AI LOG -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 4</span><span class="rail-num">17</span><span class="rail-src">AI Log</span></div>
+  <div class="body">
+    <p class="eyebrow">§4 · AI Log</p>
+    <h2>Bốn thành viên, bốn model — để chúng bất đồng với nhau</h2>
+    <p class="lede">Nhóm cố ý không dùng một model duy nhất. Mỗi model mạnh ở một khâu, và quan trọng hơn: dùng nhiều model cho phép <strong>cross-check chéo</strong> — biến chính sự bất đồng thành tín hiệu cảnh báo.</p>
+    <div class="cols c4">
+      <div class="card"><span class="tag mute">A · Hoàng</span><h3>Gemini + NotebookLM</h3><p>Nạp thẳng bài blog Google vào NotebookLM để hỏi đáp <strong>có citation</strong> — dùng chính sản phẩm đang teardown để nghiên cứu nó.</p></div>
+      <div class="card"><span class="tag mute">B · Huy</span><h3>ChatGPT</h3><p>Bóc tách 30+ dòng version history thành bảng có cấu trúc — task xử lý dữ liệu lặp, không cần suy luận sâu.</p></div>
+      <div class="card"><span class="tag mute">C · Yên</span><h3>Claude</h3><p>Cụm hoá khối lượng lớn văn bản người dùng viết tự do thành theme, cần giữ sắc thái và không tự tin thái quá khi dữ liệu mỏng.</p></div>
+      <div class="card"><span class="tag mute">D · Toàn</span><h3>Grok + Perplexity</h3><p>Grok đọc tín hiệu trên X; Perplexity <strong>truy nguồn gốc claim</strong> vì nó trả link trực tiếp — tiện cho việc bác bỏ.</p></div>
+    </div>
+    <div class="card hi">
+      <h3>Cross-check chéo đã tìm ra cái gì</h3>
+      <p>Hoàng dựng timeline bằng Gemini, Huy dựng độc lập bằng ChatGPT. Chỗ hai bên lệch nhau chính là chỗ cần kiểm tra — cách này <strong>phát hiện sai lệch ngày rebrand</strong> mà một model đơn lẻ sẽ không bao giờ tự báo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 · AI FAILURES -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Step 4</span><span class="rail-num">18</span><span class="rail-src" style="font-family:var(--body)">3 ca lỗi</span></div>
+  <div class="body">
+    <p class="eyebrow">§4 · Ba lần AI sai và nhóm phải sửa</p>
+    <h2>Rủi ro không nằm ở chỗ AI nói sai</h2>
+    <div class="cols c3">
+      <div class="card">
+        <span class="tag sig">Lỗi 1</span>
+        <h3>Coi mọi cập nhật đều là quyết định sản phẩm</h3>
+        <p>Cả Gemini lẫn ChatGPT đều trả về danh sách kiểu changelog. Model tối ưu cho <em>liệt kê đầy đủ</em>, còn bài này cần <em>chọn lọc có tiêu chí</em>.</p>
+        <p><strong>Sửa:</strong> áp câu hỏi lọc cho từng candidate → loại 6.</p>
+      </div>
+      <div class="card">
+        <span class="tag sig">Lỗi 2</span>
+        <h3>Đặt tên nguyên lý nghe hay nhưng rỗng</h3>
+        <p>Mốc Audio Overview bị gắn nhãn <em>"cải thiện trải nghiệm người dùng"</em> — mốc nào cũng dán được nhãn đó.</p>
+        <p><strong>Sửa:</strong> đổi thành <span class="mono">Format Arbitrage</span> và buộc viết ra chuỗi nhân quả đầy đủ.</p>
+      </div>
+      <div class="card">
+        <span class="tag sig">Lỗi 3</span>
+        <h3>Đưa con số cụ thể không có nguồn</h3>
+        <p>Một tỷ lệ user mix trông rất thuyết phục và rất tiện để đưa vào memo. Yên và Toàn truy ngược bằng Perplexity: không có báo cáo gốc nào.</p>
+        <p><strong>Sửa:</strong> bỏ hẳn con số, thay bằng mô tả định tính.</p>
+      </div>
+    </div>
+    <div class="card hi">
+      <h3>Bài học lớn nhất của nhóm</h3>
+      <p>Rủi ro của AI <strong>không nằm ở chỗ nó nói sai, mà ở chỗ nó nói đúng nhưng nhạt</strong> — và loại lỗi đó không kích hoạt bất kỳ cảnh báo nào. Chỉ người đọc kỹ mới bắt được. Tương tự với con số: con số cụ thể luôn trông đáng tin hơn mức nó xứng đáng.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 · CLOSE -->
+<section class="slide">
+  <div class="rail"><span class="rail-step">Kết luận</span><span class="rail-num">19</span><span class="rail-src">·</span></div>
+  <div class="body">
+    <p class="eyebrow">Tổng kết</p>
+    <h2>Ba năm, một đường đi nhất quán</h2>
+    <div class="cols c3">
+      <div class="card"><span class="tag">01</span><h3>Sản phẩm thắng bằng đánh đổi, không bằng năng lực</h3><p>M1 tự nguyện bỏ "AI biết mọi thứ" để lấy khả năng kiểm chứng. M4 tạo viral không nhờ model tốt hơn mà nhờ chọn đúng định dạng đầu ra.</p></div>
+      <div class="card"><span class="tag">02</span><h3>Moat là dữ liệu tích luỹ, không phải tính năng</h3><p>Audio Overview bắt chước được và đã bị bắt chước. Khối tri thức user tự tay nạp vào thì không — và Google bồi đắp nó nhất quán từ M2 đến M8.</p></div>
+      <div class="card"><span class="tag">03</span><h3>Hai khoảng trống còn lại chỉ ra hướng đi tiếp</h3><p>Google phản ứng nhanh với pain point về kiểm soát và bảo mật, chậm với tự động hoá và tính di động của output — đó chính là P2 và P3.</p></div>
+    </div>
+    <div class="card hi">
+      <h3>Câu hỏi mở nhóm để lại</h3>
+      <p>Nếu Google mở API/connector cho notebook, accumulated context lock-in sẽ bốc hơi và cuộc chơi quay về so sánh output thuần tuý. <strong>Google sẽ phải chọn giữa độ mở của hệ sinh thái và lực giữ chân của chính mình</strong> — và lựa chọn đó sẽ quyết định sản phẩm này trong ba năm tiếp theo.</p>
+    </div>
+    <p class="footnote">Nguồn đầy đủ: <span class="mono">docs/sources.md</span> — 31 nguồn, 5 bậc tin cậy, 7 claim đã qua verification queue.</p>
+  </div>
+</section>
+
+<p class="print-hint">Ctrl/Cmd + P → Save as PDF → chọn Landscape, Background graphics = on → xuất ra slides.pdf</p>
+
+</div>
